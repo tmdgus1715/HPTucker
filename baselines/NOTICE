@@ -1,0 +1,64 @@
+Comparison methods redistributed in this directory
+==================================================
+
+The executables in this directory are builds of the publicly available implementations of the methods compared in
+the paper. Each entry lists the upstream repository and commit, the license, and the modifications made for the
+experiments. The license texts are in LICENSES/, and the source modifications are in patches/ (unified diffs
+against the upstream commit). The iteration counts were set at build time as described below.
+
+P-Tucker -- P-Tucker-it3, P-Tucker-it30-sameinit
+  Upstream : https://github.com/sejoonoh/P-Tucker (commit ab9ef8b)
+  License  : Apache License 2.0 (LICENSES/P-Tucker.LICENSE)
+  Changes  : the iteration count is fixed (3 or 30), the early stop is disabled in the 30-iteration build, and the
+             final printing of the factor matrices is skipped. P-Tucker-it30-sameinit starts from the same initial
+             factor matrices as the GPU-based row-wise ALS methods (fixed seed). Patches:
+             patches/P-Tucker-it3.patch, patches/P-Tucker-it30-sameinit.patch.
+
+S-HOT -- S-HOT
+  Upstream : https://github.com/jinohoh/WSDM17_shot (commit c7f19b2)
+  License  : GNU General Public License v3.0 (LICENSES/S-HOT.LICENSE)
+  Changes  : none; scan-based version (--scan).
+
+FTcom -- FTcom
+  Upstream : https://github.com/donalee/ftcom (commit 03fcedf)
+  License  : no license file in the upstream repository
+  Changes  : none; coordinate-descent-based version, iterations given on the command line.
+
+VeST -- VeST
+  Upstream : https://github.com/leesael/VeST (commit a80434f)
+  License  : no license file in the upstream repository
+  Changes  : none.
+
+GTA -- GTA-it3, GTA-it30
+  Upstream : https://github.com/sejoonoh/GTA-Tensor (commit 93f0915; OpenCL)
+  License  : Apache License 2.0 (LICENSES/GTA.LICENSE)
+  Changes  : CUDA reimplementation of GTA; the iteration count is fixed (3 or 30), and the early stop is disabled in
+             the 30-iteration build.
+
+GPUTucker -- GPUTucker-it3, GPUTucker-it30
+  Upstream : https://github.com/DevelopNumericalLibraryForSupercomputer/GPUTucker (commit 8796086)
+  License  : no license file in the upstream repository
+  Changes  : lambda = 0.001 instead of 0.0001, as in the other methods; removal of the cudaDeviceProp fields
+             deprecated in CUDA 13 (patches/GPUTucker.patch). kMaxIteration is set to 3 or 30, and the early stop
+             is disabled in the 30-iteration build.
+
+GSP-Tucker -- GSPTucker-it3, GSPTucker-it30
+  Upstream : https://github.com/tmdgus1715/GSPTucker (commit bea5b8a)
+  License  : GNU General Public License v3.0 (LICENSES/GSP-Tucker.LICENSE)
+  Changes  : the CUDA streams are created once and reused; the printing of the device information is removed, since
+             some of its cudaDeviceProp fields were removed in CUDA 13 (patches/GSP-Tucker.patch). kMaxIteration is
+             set to 3 or 30, and the early stop is disabled in the 30-iteration build.
+
+ParTI! -- ParTI-tucker, ParTI-detect-devices
+  Upstream : https://github.com/hpcgarage/ParTI (branch jpdc, commit 803edc5)
+  License  : GNU Lesser General Public License v3.0 (LICENSES/ParTI.LICENSE; the GNU GPL v3.0 text it refers to is
+             LICENSES/S-HOT.LICENSE)
+  Changes  : HOOI with 3 iterations instead of 2 (PARTI_MAXITERS overrides it); cuBLAS v2 header and
+             cudaDeviceSynchronize for CUDA 13 (patches/ParTI.patch). Statically linked; LAPACKE is loaded from the
+             system (liblapacke, libtmglib3).
+
+CFT+TC (cuFastTuckerPlusTC) -- CFT-TC-o3, CFT-TC-o4
+  Upstream : https://github.com/ZixuanLi-China/cuFastTuckerPlus (commit 995051e)
+  License  : MIT License (LICENSES/CFT-TC.LICENSE)
+  Changes  : one build per tensor order (order_size 3 and 4); the input parser accepts tab- or space-separated
+             files and reads indices as long integers (patches/CFT-TC.patch).

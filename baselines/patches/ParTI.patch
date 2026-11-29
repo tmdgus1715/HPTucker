@@ -1,0 +1,74 @@
+diff --git a/src/algorithms/svd.cpp b/src/algorithms/svd.cpp
+index 728d07a..99ce8d1 100644
+--- a/src/algorithms/svd.cpp
++++ b/src/algorithms/svd.cpp
+@@ -35,7 +35,7 @@
+ 
+ #ifdef PARTI_USE_CUDA
+ #include <cuda_runtime_api.h>
+-#include <cublas.h>
++#include <cublas_v2.h>  // CUDA 13: legacy cublas.h conflicts with cusolverDn.h (cublas_v2.h)
+ #include <cusolverDn.h>
+ #endif
+ 
+diff --git a/src/algorithms/transpose.cpp b/src/algorithms/transpose.cpp
+index 73c742b..a05b431 100644
+--- a/src/algorithms/transpose.cpp
++++ b/src/algorithms/transpose.cpp
+@@ -32,7 +32,7 @@
+ 
+ #ifdef PARTI_USE_CUDA
+ #include <cuda_runtime_api.h>
+-#include <cublas.h>
++#include <cublas_v2.h>  // CUDA 13: legacy cublas.h conflicts with cusolverDn.h (cublas_v2.h)
+ #include <cusolverDn.h>
+ #endif
+ 
+diff --git a/src/algorithms/ttm_cuda.cu b/src/algorithms/ttm_cuda.cu
+index 4dadaf1..6cd40bb 100644
+--- a/src/algorithms/ttm_cuda.cu
++++ b/src/algorithms/ttm_cuda.cu
+@@ -141,7 +141,7 @@ SparseTensor tensor_times_matrix_cuda(SparseTensor& X, Tensor& U, size_t mode, C
+     assert(kernel_blockDim_y > 0);
+     std::fprintf(stderr, "[CUDA TTM Kernel] Launch ttm_cuda_kernel<<<%zu, (%zu, %zu), 0>>()\n", Y.num_chunks, Y_num_subchunks, kernel_blockDim_y);
+     ttm_cuda_kernel<<<Y.num_chunks, dim3(Y_num_subchunks, kernel_blockDim_y), 0>>>(dev_fiberidx, X_indices_m, nrows, ncols, Y.chunk_size, Y_subchunk_size, X.chunk_size, Ustride, Y_values, X_values, U_values);
+-    int result = cudaThreadSynchronize();
++    int result = cudaDeviceSynchronize()  /* CUDA 13: cudaThreadSynchronize removed */;
+     timer_kernel.stop();
+     timer_kernel.print_elapsed_time("CUDA TTM Kernel");
+     ptiCheckCUDAError(result != 0);
+diff --git a/src/algorithms/tucker.cpp b/src/algorithms/tucker.cpp
+index 85300a8..aca0f7e 100644
+--- a/src/algorithms/tucker.cpp
++++ b/src/algorithms/tucker.cpp
+@@ -19,6 +19,7 @@
+ #include <ParTI/algorithm.hpp>
+ #include <cassert>
+ #include <cmath>
++#include <cstdlib>
+ #include <cstring>
+ #include <memory>
+ #include <random>
+@@ -113,7 +114,8 @@ SparseTensor tucker_decomposition(
+     double          tol,
+     unsigned        maxiters
+ ) {
+-    maxiters = 2; // jli added for debug
++    maxiters = 3; // jli added for debug (was 2; set to 3 for the HPTucker baseline protocol: max 3 iterations)
++    if (const char* e = std::getenv("PARTI_MAXITERS")) maxiters = (unsigned)std::atoi(e); // optional override of the iteration count
+     ptiCheckError(X.dense_order.size() != 0, ERR_SHAPE_MISMATCH, "X should be fully sparse");
+ 
+     size_t N = X.nmodes;
+diff --git a/src/cuda_handle.cu b/src/cuda_handle.cu
+index 0364bed..b20bf12 100644
+--- a/src/cuda_handle.cu
++++ b/src/cuda_handle.cu
+@@ -21,7 +21,7 @@
+ #include <ParTI/errcode.hpp>
+ #include <ParTI/error.hpp>
+ #include <ParTI/utils.hpp>
+-#include <cublas.h>
++#include <cublas_v2.h>  // CUDA 13: legacy cublas.h conflicts with cusolverDn.h (cublas_v2.h)
+ #include <cusolverDn.h>
+ #include <cusolverSp.h>
+ 

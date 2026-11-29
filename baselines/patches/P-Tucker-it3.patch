@@ -1,0 +1,20 @@
+--- a/P-Tucker.cpp
++++ b/P-Tucker.cpp
+@@ -468,7 +468,7 @@
+ 		avertime += omp_get_wtime() - itertime;
+ 		printf("Fit:\t%lf\nTraining RMSE:\t%lf\nElapsed Time:\t%lf\n\n", Fit, RMSE, omp_get_wtime() - itertime);
+ 
+-		if (iter>=20 || (pFit != -1 && abss(pFit - Fit) <= 0.0001)) break;
++		if (iter>=3 || (pFit != -1 && abss(pFit - Fit) <= 0.0001)) break;
+ 		pFit = Fit;
+ 	}
+ 
+@@ -534,7 +534,7 @@
+ 
+ 		PTucker();
+ 
+-		Print();
++		// Print();
+ 
+ 	}
+ 

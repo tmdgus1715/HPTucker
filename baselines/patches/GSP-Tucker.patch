@@ -1,0 +1,108 @@
+diff --git a/include/gsptucker/cuda_agent.hpp b/include/gsptucker/cuda_agent.hpp
+index 0d82d54..576ad68 100644
+--- a/include/gsptucker/cuda_agent.hpp
++++ b/include/gsptucker/cuda_agent.hpp
+@@ -211,7 +211,7 @@ public:
+ private:
+   int _device_id;                    ///< CUDA device ID.
+   unsigned _stream_count;            ///< Number of CUDA streams.
+-  cudaStream_t *_streams;            ///< Array of CUDA streams.
++  cudaStream_t *_streams = nullptr;  ///< Array of CUDA streams.
+   cudaDeviceProp _device_properties; ///< CUDA device properties.
+   memrgn_t *_base_mr;                ///< Base memory region.
+   int _device_count;                 ///< Number of CUDA devices.
+diff --git a/include/gsptucker/cuda_agent.tpp b/include/gsptucker/cuda_agent.tpp
+index 8db1fd8..c263461 100644
+--- a/include/gsptucker/cuda_agent.tpp
++++ b/include/gsptucker/cuda_agent.tpp
+@@ -102,7 +102,12 @@ void CudaAgent<CUDAAGENT_TEMPLATE_ARGS>::SetDeviceBuffers(tensor_t *tensor, int
+   uint64_t core_size = std::pow(rank, order);
+ 
+   common::cuda::_CUDA_API_CALL(cudaSetDevice(this->_device_id));
+-  CreateCudaStream(this->_stream_count);
++  // Streams are created once and reused: this function runs before every factor
++  // update and every reconstruction, and creating new streams each time leaked
++  // the previous ones (cudaErrorMemoryAllocation on large tensors).
++  if (this->_streams == nullptr) {
++    CreateCudaStream(this->_stream_count);
++  }
+ 
+   memrgn_t *tmp_base_mr = new memrgn_t();
+   tmp_base_mr->set_memory_region(this->_base_mr);
+@@ -157,41 +162,41 @@ void CudaAgent<CUDAAGENT_TEMPLATE_ARGS>::SetDeviceBuffers(tensor_t *tensor, int
+  */
+ CUDAAGENT_TEMPLATE
+ void CudaAgent<CUDAAGENT_TEMPLATE_ARGS>::ToString() {
+-  auto prop = this->_device_properties;
+-  printf("\n*-*-*-*-*- General Information for device [%d] *-*-*-*-*-\n", this->_device_id);
+-  printf("Name:  %s\n", prop.name);
+-  printf("Compute capability:  %d.%d\n", prop.major, prop.minor);
+-  printf("Clock rate:  %d\n", prop.clockRate);
+-  printf("Device copy overlap:  ");
+-  if (prop.deviceOverlap) {
+-    printf("Enabled\n");
+-  } else {
+-    printf("Disabled\n");
+-  }
+-  printf("Kernel execution timeout :  ");
+-  if (prop.kernelExecTimeoutEnabled) {
+-    printf("Enabled\n");
+-  } else {
+-    printf("Disabled\n");
+-  }
+-  printf("\n");
+-
+-  printf("*-*-*-*-*- Memory Information for device [%d] *-*-*-*-*-\n", this->_device_id);
+-  printf("Total global mem:  %ld\n", prop.totalGlobalMem);
+-  printf("Total constant Mem:  %ld\n", prop.totalConstMem);
+-  printf("Max mem pitch:  %ld\n", prop.memPitch);
+-  printf("Texture Alignment:  %ld\n", prop.textureAlignment);
+-  printf("\n");
+-
+-  printf("*-*-*-*-*- MP Information for device [%d] *-*-*-*-*-\n", this->_device_id);
+-  printf("Multiprocessor count:  %d\n", prop.multiProcessorCount);
+-  printf("Shared mem per mp:  %ld\n", prop.sharedMemPerBlock);
+-  printf("Registers per mp:  %d\n", prop.regsPerBlock);
+-  printf("Threads in warp:  %d\n", prop.warpSize);
+-  printf("Max threads per block:  %d\n", prop.maxThreadsPerBlock);
+-  printf("Max thread dimensions:  (%d, %d, %d)\n", prop.maxThreadsDim[0], prop.maxThreadsDim[1], prop.maxThreadsDim[2]);
+-  printf("Max grid dimensions:  (%d, %d, %d)\n", prop.maxGridSize[0], prop.maxGridSize[1], prop.maxGridSize[2]);
+-  printf("\n");
++  // auto prop = this->_device_properties;
++  // printf("\n*-*-*-*-*- General Information for device [%d] *-*-*-*-*-\n", this->_device_id);
++  // printf("Name:  %s\n", prop.name);
++  // printf("Compute capability:  %d.%d\n", prop.major, prop.minor);
++  // printf("Clock rate:  %d\n", prop.clockRate);
++  // printf("Device copy overlap:  ");
++  // if (prop.deviceOverlap) {
++  //   printf("Enabled\n");
++  // } else {
++  //   printf("Disabled\n");
++  // }
++  // printf("Kernel execution timeout :  ");
++  // if (prop.kernelExecTimeoutEnabled) {
++  //   printf("Enabled\n");
++  // } else {
++  //   printf("Disabled\n");
++  // }
++  // printf("\n");
++
++  // printf("*-*-*-*-*- Memory Information for device [%d] *-*-*-*-*-\n", this->_device_id);
++  // printf("Total global mem:  %ld\n", prop.totalGlobalMem);
++  // printf("Total constant Mem:  %ld\n", prop.totalConstMem);
++  // printf("Max mem pitch:  %ld\n", prop.memPitch);
++  // printf("Texture Alignment:  %ld\n", prop.textureAlignment);
++  // printf("\n");
++
++  // printf("*-*-*-*-*- MP Information for device [%d] *-*-*-*-*-\n", this->_device_id);
++  // printf("Multiprocessor count:  %d\n", prop.multiProcessorCount);
++  // printf("Shared mem per mp:  %ld\n", prop.sharedMemPerBlock);
++  // printf("Registers per mp:  %d\n", prop.regsPerBlock);
++  // printf("Threads in warp:  %d\n", prop.warpSize);
++  // printf("Max threads per block:  %d\n", prop.maxThreadsPerBlock);
++  // printf("Max thread dimensions:  (%d, %d, %d)\n", prop.maxThreadsDim[0], prop.maxThreadsDim[1], prop.maxThreadsDim[2]);
++  // printf("Max grid dimensions:  (%d, %d, %d)\n", prop.maxGridSize[0], prop.maxGridSize[1], prop.maxGridSize[2]);
++  // printf("\n");
+ }
+ 
+ } // namespace gsptucker

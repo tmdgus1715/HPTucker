@@ -1,0 +1,40 @@
+diff --git a/cuFastTuckerPlus/tools.cpp b/cuFastTuckerPlus/tools.cpp
+index 5de9911..f43fea5 100644
+--- a/cuFastTuckerPlus/tools.cpp
++++ b/cuFastTuckerPlus/tools.cpp
+@@ -66,29 +66,29 @@ void Getting_Input(char *InputPath_train, char *InputPath_test, int order,
+ 	char *p;
+ 	for (int i = 0; i < (*nnz_train); i++) {
+ 		fgets(tmp, 1024, train_file);
+-		p = strtok(tmp, "\t");
++		p = strtok(tmp, " \t");
+ 		for (int j = 0; j < order; j++) {
+ 			int int_temp = atoi(p);
+-			(*index_train)[i / data_per_part][(i % data_per_part) * order + j] =
++			(*index_train)[i / data_per_part][(long)(i % data_per_part) * order + j] =
+ 					int_temp - 1;
+-			p = strtok(NULL, "\t");
++			p = strtok(NULL, " \t");
+ 			if (int_temp > (*dimen)[j]) {
+ 				(*dimen)[j] = int_temp;
+ 			}
+ 		}
+ 		type_of_data double_temp = atof(p);
+-		(*value_train)[i / data_per_part][i % data_per_part] = double_temp;
++		(*value_train)[i / data_per_part][(long)i % data_per_part] = double_temp;
+ 		(*data_norm) += double_temp * double_temp;
+ 	}
+ 	*data_norm = sqrt((*data_norm) / (*nnz_train));
+ 
+ 	for (int i = 0; i < (*nnz_test); i++) {
+ 		fgets(tmp, 1024, test_file);
+-		p = strtok(tmp, "\t");
++		p = strtok(tmp, " \t");
+ 		for (int j = 0; j < order; j++) {
+ 			int int_temp = atoi(p);
+ 			(*index_test)[i * order + j] = int_temp - 1;
+-			p = strtok(NULL, "\t");
++			p = strtok(NULL, " \t");
+ 			if (int_temp > (*dimen)[j]) {
+ 				(*dimen)[j] = int_temp;
+ 			}

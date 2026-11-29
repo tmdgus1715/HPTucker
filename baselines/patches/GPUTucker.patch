@@ -1,0 +1,51 @@
+diff --git a/include/gputucker/constants.hpp b/include/gputucker/constants.hpp
+index 480296b..fe32672 100644
+--- a/include/gputucker/constants.hpp
++++ b/include/gputucker/constants.hpp
+@@ -15,7 +15,7 @@ namespace gputucker {
+ namespace constants {
+ constexpr int kMaxOrder{8};        ///< Maximum order (rank) of tensors supported.
+ constexpr int kMaxIteration{3};    ///< Maximum number of iterations for the algorithm.
+-constexpr double kLambda{0.0001f}; ///< Regularization parameter used in the decomposition.
++constexpr double kLambda{0.001f};  ///< Regularization parameter used in the decomposition.
+ } // namespace constants
+ 
+ /**
+diff --git a/include/gputucker/cuda_agent.tpp b/include/gputucker/cuda_agent.tpp
+index fef09bd..251e872 100644
+--- a/include/gputucker/cuda_agent.tpp
++++ b/include/gputucker/cuda_agent.tpp
+@@ -144,19 +144,20 @@ void CudaAgent<CUDAAGENT_TEMPLATE_ARGS>::ToString() {
+   printf("\n*-*-*-*-*- General Information for device [%d] *-*-*-*-*-\n", this->_device_id);
+   printf("Name:  %s\n", prop.name);
+   printf("Compute capability:  %d.%d\n", prop.major, prop.minor);
+-  printf("Clock rate:  %d\n", prop.clockRate);
+-  printf("Device copy overlap:  ");
+-  if (prop.deviceOverlap) {
+-    printf("Enabled\n");
+-  } else {
+-    printf("Disabled\n");
+-  }
+-  printf("Kernel execution timeout :  ");
+-  if (prop.kernelExecTimeoutEnabled) {
+-    printf("Enabled\n");
+-  } else {
+-    printf("Disabled\n");
+-  }
++  // clockRate, deviceOverlap, and kernelExecTimeoutEnabled were removed from cudaDeviceProp in CUDA 13.
++  // printf("Clock rate:  %d\n", prop.clockRate);
++  // printf("Device copy overlap:  ");
++  // if (prop.deviceOverlap) {
++  //   printf("Enabled\n");
++  // } else {
++  //   printf("Disabled\n");
++  // }
++  // printf("Kernel execution timeout :  ");
++  // if (prop.kernelExecTimeoutEnabled) {
++  //   printf("Enabled\n");
++  // } else {
++  //   printf("Disabled\n");
++  // }
+   printf("\n");
+ 
+   printf("*-*-*-*-*- Memory Information for device [%d] *-*-*-*-*-\n", this->_device_id);

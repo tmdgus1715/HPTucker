@@ -1,0 +1,19 @@
+# OS / editor
+.DS_Store
+.vscode/
+
+# Runtime intermediate files (tensor blocks, B/C dumps)
+out/
+*.bin
+
+# Experiment output and data
+results/
+datasets/
+
+# HPTucker source code — withheld until the paper is accepted
+# (prebuilt binaries are provided instead; see README.md)
+include/
+source/
+main.cu
+Makefile
+*.o

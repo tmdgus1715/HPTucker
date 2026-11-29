@@ -1,0 +1,39 @@
+--- a/P-Tucker.cpp
++++ b/P-Tucker.cpp
+@@ -210,7 +210,10 @@
+ 	FactorM = (double *)malloc(sizeof(double)*order*max_dim*Core_dim);
+ 	for (i = 0; i < order; i++) {
+ 		int row = dimensionality[i], col = Core_size[i];
+-		for (j = 0; j < row; j++) {
++		// indices are 1-based here, so row 0 is never used. Do not draw random numbers for it;
++		// then row j gets the same values as row j-1 of the 0-based methods (GPUTucker/GSP-Tucker/GTA).
++		for (k = 0; k < col; k++) FactorM[i*max_dim*col + k] = 0;
++		for (j = 1; j < row; j++) {
+ 			for (k = 0; k < col; k++) {
+ 				FactorM[i*max_dim*col + j*col + k] = frand(0, 1);
+ 			}
+@@ -468,7 +471,7 @@
+ 		avertime += omp_get_wtime() - itertime;
+ 		printf("Fit:\t%lf\nTraining RMSE:\t%lf\nElapsed Time:\t%lf\n\n", Fit, RMSE, omp_get_wtime() - itertime);
+ 
+-		if (iter>=20 || (pFit != -1 && abss(pFit - Fit) <= 0.0001)) break;
++		if (iter>=30 || (false && pFit != -1 && abss(pFit - Fit) <= 0.0001)) break;
+ 		pFit = Fit;
+ 	}
+ 
+@@ -528,13 +531,13 @@
+ 		Core_dim = atoi(argv[4]);
+ 		threadsN = atoi(argv[5]);
+ 
+-		srand((unsigned)time(NULL));
++		srand(1);  // fixed seed (glibc default) so that the initial values equal those of GPUTucker/GSP-Tucker/GTA
+ 
+ 		Getting_Input();
+ 
+ 		PTucker();
+ 
+-		Print();
++		// Print();
+ 
+ 	}
+ 
