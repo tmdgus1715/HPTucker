@@ -135,6 +135,7 @@ ParTI! additionally needs `liblapacke.so.3` and `libtmglib.so.3` (Ubuntu package
 - `scripts/`: One script per figure of the paper and one for the experiment on the number of blocks in Section 5.4.2, with every run written out as its own command line, plus the dataset script (`datasets.sh`).
 - `tools/`: Helpers the scripts call — the synthetic tensor generator, the host memory limit wrapper, and the analysis of the row statistics, the assignment search, and the cost model.
 - `test/`: Small input for a quick check (`tiny.tns`).
+- `HPTucker_Supple.pdf`: Supplementary material of the paper (proofs and additional experimental results).
 - `datasets/`: Created by `scripts/datasets.sh`; the input tensors.
 - `results/`: Created by the scripts; the standard output of every run.
 
