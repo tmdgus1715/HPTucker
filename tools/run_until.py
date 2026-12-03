@@ -1,13 +1,4 @@
 #!/usr/bin/env python3
-"""Runs a command, copies its output to a file, and stops it once a line matches a pattern (Fig. 1).
-
-  run_until.py <output file> <pattern|-> <stop command|-> -- <command ...>
-
-The comparison methods have no option to run exactly two iterations, so they are stopped as soon as the second
-iteration has finished. Under Nsight Systems, the stop command is "nsys stop --session=<name>" (sending SIGTERM to
-the application loses the CUDA trace); with "-", the process group receives SIGTERM. With pattern "-", the command
-runs to its end.
-"""
 import os
 import re
 import signal

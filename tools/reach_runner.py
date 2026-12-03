@@ -1,17 +1,4 @@
 #!/usr/bin/env python3
-"""Runs CFT+TC (cuFastTuckerPlusTC) during the time HPTucker takes for 30 iterations (Fig. 11).
-
-  reach_runner.py --exe EXE --dataset NAME --order N --input X.tns --hp-time T --out DIR
-
-  hp-time T: cumulative time of the 30 iterations of HPTucker (J_n = 16) on the same tensor
-  J = R = 16 (the public code of CFT+TC fixes both to 16).
-  Stops    : the cumulative update time reaches T (DONE); 12,000 s since the start (TO); the program exits by itself
-             (RE / GOOM). If RMSE becomes NaN or inf, the run is repeated with the learning rates divided by 10.
-  Learning rates: those of the public implementation's run script (0.001 0.05 0.01 0.001 0.05 0.01).
-  Fit      : 1 - (training RMSE) / data_norm, data_norm = sqrt(sum x^2 / nnz) as printed by the program.
-  Time     : the cumulative update time reported by the program.
-Output: DIR/summary.tsv (one line per tensor), DIR/<dataset>_try<k>.log and DIR/<dataset>_try<k>.trace.tsv.
-"""
 import argparse
 import math
 import os
@@ -85,7 +72,7 @@ def run_once(exe, order, train, test, scale, logp, tracep, hp_time):
                     res["norm"] = norm
                     continue
                 if line.startswith("initial:") or line.startswith("iteration\t"):
-                    t_first = time.time()      # the first iteration starts here
+                    t_first = time.time()
                     continue
                 if not f[0].isdigit() or norm is None or len(f) < 9:
                     continue
@@ -103,7 +90,7 @@ def run_once(exe, order, train, test, scale, logp, tracep, hp_time):
                     stop("DONE")
                     break
             log.flush()
-        if res["status"] is None:              # the program exited by itself
+        if res["status"] is None:
             p.wait()
             txt = "\n".join(tail).lower()
             res["status"] = "GOOM" if ("out of memory" in txt or "memoryallocation" in txt) else "RE"
@@ -125,7 +112,6 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    # The program requires a test file; only the training RMSE is used, so its content does not matter.
     test = os.path.join(a.out, a.dataset + ".test")
     if not os.path.exists(test):
         with open(a.input) as src, open(test, "w") as dst:

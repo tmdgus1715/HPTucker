@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Row-wise fit after the mode-0 update (Fig. 6(a)).
-
-For each row i, the fit f_i = 1 - ||r_i|| / ||x_i|| of the FP64 solution and of the tensor core solution; the
-residuals of both are evaluated exactly with the FP64 statistics B_i, c_i.
-
-  rowfit.py <fp64_prefix> <tc_prefix> <rank> <counts.npy> <"row value" txt or per-row sum of x^2 .npy> <out.npz>
-"""
 import sys
 import numpy as np
 
@@ -14,10 +7,10 @@ ref_p, tst_p, R, cnt_p, val_p, out_p = sys.argv[1], sys.argv[2], int(sys.argv[3]
 tri = R * (R + 1) // 2
 n = np.load(cnt_p); rows = n.size
 if val_p.endswith(".npy"):
-    xx = np.load(val_p)                                                                     # per-row sum of x^2
+    xx = np.load(val_p)
 else:
     iv = np.fromfile(val_p, dtype=np.float64, sep=" ").reshape(-1, 2)
-    xx = np.bincount(iv[:, 0].astype(np.int64) - 1, weights=iv[:, 1] ** 2, minlength=rows)   # per-row sum of x^2
+    xx = np.bincount(iv[:, 0].astype(np.int64) - 1, weights=iv[:, 1] ** 2, minlength=rows)
     del iv
 
 
@@ -38,8 +31,6 @@ for s in range(0, rows, STEP):
     c = np.asarray(cr[s:e])
     ar = np.linalg.solve(Mr + eye, c[..., None])[..., 0]
     at = np.linalg.solve(Mt + eye, np.asarray(ct[s:e])[..., None])[..., 0]
-    # residual of the FP64 solution: r = sum x^2 - 2 a^T c + a^T B a
-    # increase for the tensor core solution: d^T (B + lam I) d - lam (||a~||^2 - ||a||^2), d = a~ - a
     res[s:e] = xx[s:e] - 2 * (ar * c).sum(1) + np.einsum("ij,ijk,ik->i", ar, Mr, ar)
     d = at - ar
     dres[s:e] = np.einsum("ij,ijk,ik->i", d, Mr + eye, d) - LAM * ((at ** 2).sum(1) - (ar ** 2).sum(1))

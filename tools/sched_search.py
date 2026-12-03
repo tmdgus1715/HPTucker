@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Overhead of the assignment search and the guaranteed gap (Fig. 14), from the HPTucker logs of Fig. 8.
-
-Each device assignment of a mode prints one line
-  [Scheduler::AssignCPUBlocksDynamic] mode=k [prior|measured] ... pred L_G=..s ... L_C=..s ... cpu_blocks=a/b ...
-      search: greedy=..s lb=..s nodes=N steps=S conv=0|1 T ms
-(expected time of the returned assignment = max(L_G, L_C), lower bound lb, number of searched nodes, whether the
-search proved U - L <= Delta_T, search time; the time resolution of the log is 0.01 ms).
-The guaranteed gap of one assignment is Delta_T if the search proved it, and (expected time - lb) / lb if it stopped
-at the node limit (the lower bound raised during the search is not logged, so the actual gap is not larger).
-
-  sched_search.py results/fig08_sota/tf32_*.out     -> one line per (tensor, J_n)
-"""
 import re
 import sys
 from collections import defaultdict
@@ -20,7 +8,7 @@ import numpy as np
 PAT = re.compile(r"mode=(\d+) \[(\w+)\].*pred L_G=([0-9.]+)s.*L_C=([0-9.]+)s.*cpu_blocks=(\d+)/(\d+).*"
                  r"search: greedy=([0-9.]+)s lb=([0-9.]+)s nodes=(\d+) steps=(\d+) conv=(\d) ([0-9.]+)ms")
 NAME = re.compile(r"(?:.*/)?[^_/]+_(.+)_r(\d+)_rep(\d+)\.(?:out|log)$")
-DELTA_T = 1e-3          # 0.1% of U (default of HPTucker)
+DELTA_T = 1e-3
 
 runs = defaultdict(list)
 for path in sys.argv[1:]:

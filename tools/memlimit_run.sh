@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Runs a command under a host-memory limit that is applied after partitioning (Fig. 15(c)).
-#
-#   tools/memlimit_run.sh <limit GiB> <output file> <command ...>
-#
-# The command runs in a transient systemd user scope (cgroup v2, no root needed). Partitioning reads the whole
-# input tensor into memory, so the scope starts without a limit; as soon as HPTucker logs the line
-# "Host peak RSS before ALS" (partitioning finished, slot pool allocated), memory.max is set to the limit, which
-# from then on covers the decomposition and the OS page cache. Swap is disabled for the scope. The standard
-# output of the command goes to <output file>; the limit, the time it was applied, and the peak memory after it
-# are appended to the same file as "# cg:" lines.
 set -u
 gib=$1; out=$2; shift 2
 unit="hptmem-$$-$RANDOM"

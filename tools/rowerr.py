@@ -1,16 +1,4 @@
 #!/usr/bin/env python3
-"""Row-wise error of the tensor core contraction (Fig. 6(b), 6(c)).
-
-From the same state, mode 0 is updated once in FP64 and once with tensor cores. For each row i, the normal
-equation (B_i + lambda I) a_i = c_i is solved with both statistics, and the relative difference of the factor row
-||a~_i - a_i|| / ||a_i|| and the condition number of B_i + lambda I are computed.
-
-Input: two dumps written with --dump-bc <prefix> --dump-bc-axis 0 (<prefix>_ax0.bin, mode 0 in one
-partition: [upper triangles of B rows | c rows], float64) and the per-row nonzero counts (count_rows.py).
-Output: per-row values (npz) and a summary per row length.
-
-  rowerr.py <fp64_prefix> <tc_prefix> <rank> <counts.npy> <out.npz>
-"""
 import sys
 import numpy as np
 
@@ -50,9 +38,9 @@ for s in range(0, rows, STEP):
     nB = np.linalg.norm(Mr, axis=(1, 2)); nc = np.linalg.norm(cr[s:e], axis=1)
     dB[s:e] = np.linalg.norm(Mt - Mr, axis=(1, 2)) / np.where(nB > 0, nB, 1)
     dc[s:e] = np.linalg.norm(np.asarray(ct[s:e]) - np.asarray(cr[s:e]), axis=1) / np.where(nc > 0, nc, 1)
-    ev = np.linalg.eigvalsh(Mr)[:, ::-1]                    # descending
+    ev = np.linalg.eigvalsh(Mr)[:, ::-1]
     kfull[s:e] = (ev[:, 0] + LAM) / (np.maximum(ev[:, -1], 0) + LAM)
-    k = np.minimum(n[s:e], R).clip(1) - 1                   # the min(n_i, R)-th eigenvalue
+    k = np.minimum(n[s:e], R).clip(1) - 1
     keff[s:e] = (ev[:, 0] + LAM) / (np.maximum(ev[np.arange(e - s), k], 0) + LAM)
 np.savez_compressed(out_p, n=n, err=err, dB=dB, dc=dc, kfull=kfull, keff=keff, anorm=anorm)
 
